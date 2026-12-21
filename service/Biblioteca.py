@@ -1,17 +1,29 @@
 import sqlite3
-
-conexao = sqlite3.connect("database/biblioteca.db")  # cria o arquivo se não existir
-cursor = conexao.cursor()
+from model.Livro import Livro
 
 class Biblioteca:
     nome: str
-    listaLivros: list
-    listaMembros: list
 
     def __init__(self, nome: str):
         self.nome = nome
-        self.listaLivros = []
-        self.listaMembros = []
+
+    def listarLivros(self):
+        conexao = sqlite3.connect("database/biblioteca.db")
+        conexao.row_factory = sqlite3.Row
+        cursor = conexao.cursor()
+        try:
+            cursor.execute("SELECT id, titulo, autor, anoPublicação FROM livros")
+            livros = cursor.fetchall()
+        finally:
+            conexao.close()
+
+        if not livros:
+            print("nenhum livro encontrado")
+            return[]
+        for livro in livros:
+            print(f"{livro['id']} - {livro['titulo']} - {livro['autor']}, {livro['anoPublicação']}")
+
+        return livros
 
     def adicionar_livro(titulo, autor, anoPublicação, disponivel):
         cursor.execute(
@@ -19,5 +31,6 @@ class Biblioteca:
             (titulo, autor, anoPublicação, disponivel),
         )
         conexao.commit()
+    
         
     
